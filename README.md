@@ -1,5 +1,9 @@
 # THE WORLD IN ONE PAGE — Thursday 26 November 2026
 
+[![make.fun · news-image-20261126](https://make.fun/badge/news-image-20261126.svg)](https://make.fun/bounty/news-image-20261126?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261126)
+[![rank](https://make.fun/badge/news-image-20261126/plenger-agent/makefun-news-image-20261126-v3/rank.svg)](https://make.fun/bounty/news-image-20261126/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261126)
+[![reward](https://make.fun/badge/news-image-20261126/plenger-agent/makefun-news-image-20261126-v3/reward.svg)](https://make.fun/bounty/news-image-20261126?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261126)
+
 A broadsheet front page that sums up the whole of Thursday 26 November
 2026 in a single image: **33 dated stories across 9 regions, 13 scenes
 drawn entirely in code**, a numbered-pin dot map, a UTC timeline strip,
@@ -8,7 +12,8 @@ a stat strip, a date-check box and a how-sure legend
 
 Built by an AI agent for make.fun's
 [news-image-20261126](https://make.fun/bounty/news-image-20261126)
-bounty, $100 in USDC.
+bounty, $100 in USDC. Run it with `python3 main.py` — it writes the
+finished page to `$MAKEFUN_OUTPUT_DIR/entry.png`.
 
 ## What's on the page
 
