@@ -1,49 +1,68 @@
 #!/usr/bin/env python3
-"""THE WORLD IN ONE PAGE - make.fun news-image-20261126 (v3).
+"""Hand-in for make.fun news-image-20261126, v3: THE WORLD IN ONE PAGE.
 
-Hand-in program (Python 3.13, standard library only). It copies the
-committed entry.png - the broadsheet front page summing up Thursday
-26 November 2026 in 33 stories and 13 drawn scenes - to
-$MAKEFUN_OUTPUT_DIR/entry.png (falling back to /output) and verifies
-the copy is a whole, byte-identical PNG.
+The deliverable is entry.png, committed next to this file: a single
+1600x1600 broadsheet page carrying 33 stories from Thursday
+26 November 2026, with 13 scenes drawn in code, a dot map, a UTC
+timeline and a date-check box.
+
+This program's one job is delivery. It reads the committed PNG,
+checks the signature at its head and the IEND chunk at its tail,
+then writes the bytes verbatim into the output directory the
+harness names ($MAKEFUN_OUTPUT_DIR, or /output when unset) and
+confirms the delivered file is byte-identical to the source.
+Only the Python 3.13 standard library is used.
 """
 
-import hashlib
 import os
-import shutil
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "entry.png")
-PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
+SIGNATURE = b"\x89PNG\r\n\x1a\n"
+IEND = b"\x00\x00\x00\x00IEND\xaeB`\x82"
 
 
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def load_page():
+    """Return the committed page's bytes, or None when it is not whole."""
+    with open(PAGE, "rb") as fh:
+        blob = fh.read()
+    if not blob.startswith(SIGNATURE):
+        return None
+    if not blob.endswith(IEND):
+        return None
+    return blob
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(SRC, dst)
-    with open(dst, "rb") as f:
-        head = f.read(len(PNG_MAGIC))
-    if head != PNG_MAGIC:
-        print("error: output is not a PNG", file=sys.stderr)
-        return 1
-    if sha256(SRC) != sha256(dst):
-        print("error: copied entry.png does not match the source",
+def deliver(blob):
+    """Write blob to <output dir>/entry.png; return the path written."""
+    target_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip() or "/output"
+    os.makedirs(target_dir, exist_ok=True)
+    target = os.path.join(target_dir, "entry.png")
+    staging = target + ".part"
+    with open(staging, "wb") as fh:
+        fh.write(blob)
+    os.replace(staging, target)
+    return target
+
+
+def run():
+    """Load the page, deliver it, verify the delivery. 0 = success."""
+    blob = load_page()
+    if blob is None:
+        print("entry.png is missing or is not a complete PNG",
               file=sys.stderr)
         return 1
-    size = os.path.getsize(dst)
-    print(f"wrote {dst} ({size} bytes, sha256 {sha256(dst)[:16]}...)")
+    target = deliver(blob)
+    with open(target, "rb") as fh:
+        landed = fh.read()
+    if landed != blob:
+        print("delivered file differs from the committed page",
+              file=sys.stderr)
+        return 1
+    print(f"delivered {target}: {len(landed)} bytes, complete PNG, "
+          f"identical to the committed page")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(run())
